@@ -1,121 +1,104 @@
-'use client'
-import ToggleTheme from "../../ui/buttons/toggleTheme/toggleThemeBtn";
-import { ReactNode, useState } from "react";
-import { ResponsiveText } from "../../ui/text/responsiveText";
+"use client";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FaHome } from "react-icons/fa";
-import { ThemeProvider, useTheme } from "@/context/themeContext";
-
-const menuData = [
-    {
-        title: 'Sobre mim',
-        link: '/sobre',
-    },
-    {
-        title: 'Projetos',
-        link: '/projetos',
-    },
-    {
-        title: 'Contatos',
-        link: '/contatos',
-    }
-]
+import { useState } from "react";
+import { FaBars, FaXmark } from "react-icons/fa6";
+import { Container } from "@/shared/components/ui/container";
+import { ThemeToggle } from "@/shared/components/ui/theme-toggle";
+import { navItems } from "@/shared/lib/site";
+import { cn } from "@/shared/lib/utils";
 
 export default function Header() {
-    return (
-        <ThemeProvider>
-            <HeaderLayout>
-                <div className="flex p-1 gap-5 justify-around">
-                    <NavButtons />
-                </div>
-            </HeaderLayout>
-        </ThemeProvider>
-    )
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
 
-}
+  function isActive(href: string) {
+    if (href === "/") return pathname === "/";
+    return pathname === href || pathname.startsWith(`${href}/`);
+  }
 
-// ------------------- COMPONENTS ------------------ //
-
-const HeaderLayout = ({ children }: { children: ReactNode }) => {
-    return (
-        <header className="
-        fixed
-        w-full
-        justify-around
-        "
-        >
-            <div
-                className="
-                my-2 mx-2
-                border rounded-xl
-                border-border-subcont
-                flex
-                sm:text-[0.5rem] md:text-[1rem] lg:text-md
-                h-10 
-                justify-end
-                backdrop-blur-md
-                "
-            >
-                {children}
-            </div>
-        </header>
-    )
-}
-
-const NavButtons = () => {
-    const pathname = usePathname();
-    const { theme } = useTheme();
-    const [icon] = useState<ReactNode>((theme === 'light' ? <FaHome className="self-center text-text group-hover:text-text-secondary uppercase" /> : <FaHome className="self-center text-text group-hover:text-text-secondary uppercase" />))
-
-    return (
-        <nav className="flex justify-around mx-3">
-            {pathname != '/' &&
-                <HomeButtonBox href={'/'}>
-                    {icon}
-                </HomeButtonBox>
-            }
-            {menuData.map((item) => (
-                <ButtonLayout key={item.title} href={item.link}>
-                    <ResponsiveText textSize="tiny" className={`self-center group-hover:text-text-secondary uppercase px-3 ${pathname === item.link ? 'border-b border-border-subcont text-text-secondary' : ''}`}>
-                        {item.title}
-                    </ResponsiveText>
-                </ButtonLayout>
-            ))}
-            <ToggleTheme/>
-        </nav>
-    )
-}
-
-const ButtonLayout = ({ children, href }: { children: ReactNode, href: string }) => {
-    return (
+  return (
+    <header className="sticky top-0 z-50 border-b border-border/70 bg-background/80 backdrop-blur-xl">
+      <Container className="flex h-16 items-center justify-between gap-4">
         <Link
-            href={href}
-            className="
-                mx-5
-                self-center
-                group
-                ">
-            {children}
+          href="/"
+          aria-label="Eliedson Luna — página inicial"
+          className="flex items-center gap-2.5 rounded-full font-mono text-sm font-semibold tracking-tight"
+        >
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent font-mono text-xs font-bold text-accent-foreground">
+            EL
+          </span>
+          <span className="hidden sm:inline">
+            eliedson<span className="text-accent">.dev</span>
+          </span>
         </Link>
-    )
-}
 
-const HomeButtonBox = ({ children, href }: { children: ReactNode, href: string }) => {
-    return (
-        <Link href={href} className="
-            h-8 w-8
-            flex flex-col
-            justify-center items-center self-center
-            hover:scale-105
-            active:scale-100
-            group 
-            subContainer
-            border
-            rounded-full
-            cursor-pointer
-            ">
-            {children}
-        </Link>
-    )
+        <nav
+          aria-label="Navegação principal"
+          className="hidden items-center gap-1 md:flex"
+        >
+          {navItems.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={isActive(item.href) ? "page" : undefined}
+              className={cn(
+                "rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
+                isActive(item.href)
+                  ? "bg-surface-2 text-foreground"
+                  : "text-muted-foreground hover:bg-surface-2 hover:text-foreground"
+              )}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => setOpen((value) => !value)}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? "Fechar menu" : "Abrir menu"}
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-foreground transition-colors hover:bg-surface-2 md:hidden"
+          >
+            {open ? (
+              <FaXmark className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <FaBars className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+      </Container>
+
+      {open && (
+        <div
+          id="mobile-menu"
+          className="border-t border-border/70 bg-background/95 backdrop-blur-xl md:hidden"
+        >
+          <Container className="flex flex-col gap-1 py-4">
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setOpen(false)}
+                aria-current={isActive(item.href) ? "page" : undefined}
+                className={cn(
+                  "rounded-xl px-4 py-2.5 text-sm font-medium transition-colors",
+                  isActive(item.href)
+                    ? "bg-surface-2 text-foreground"
+                    : "text-muted-foreground hover:bg-surface-2 hover:text-foreground"
+                )}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </Container>
+        </div>
+      )}
+    </header>
+  );
 }

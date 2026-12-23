@@ -1,26 +1,15 @@
-import HomePageStart from "./components/start";
-import TopProjects from "./components/topProjects";
-import { SnapLayout } from "@/shared/components/structural/layouts/snapLayout";
-import SnapWrapper from "@/shared/components/structural/wrappers/snapWrapper";
-import Contacts from "./components/contacts";
-import About from "./components/about";
+import { AboutPreview } from "./components/about-preview";
+import { ContactCta } from "./components/contact-cta";
+import { FeaturedProjects } from "./components/featured-projects";
+import { Hero } from "./components/hero";
 
-export default function HomepageBody() {
-    return (
-        <SnapLayout>
-            <SnapWrapper>
-                <HomePageStart />
-            </SnapWrapper>
-            <SnapWrapper>
-                <TopProjects />
-            </SnapWrapper>
-            <SnapWrapper>
-                <About/>
-            </SnapWrapper>
-            <SnapWrapper>
-                <Contacts />
-            </SnapWrapper>
-        </SnapLayout>
-    )
+export default function HomePageBody() {
+  return (
+    <main>
+      <Hero />
+      <FeaturedProjects />
+      <AboutPreview />
+      <ContactCta />
+    </main>
+  );
 }
-

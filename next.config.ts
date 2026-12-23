@@ -1,13 +1,15 @@
-import type { NextConfig } from 'next'
+import type { NextConfig } from "next";
 
-const isDev = process.argv.indexOf('dev') !== -1
-const isBuild = process.argv.indexOf('build') !== -1
-if (!process.env.VELITE_STARTED && (isDev || isBuild)) {
-  process.env.VELITE_STARTED = '1'
-  import('velite').then(m => m.build({ watch: isDev, clean: !isDev }))
-}
 const nextConfig: NextConfig = {
-  turbopack:{}
-}
+  async redirects() {
+    return [
+      {
+        source: "/contatos/enviar-email",
+        destination: "/contatos#mensagem",
+        permanent: true,
+      },
+    ];
+  },
+};
 
-export default nextConfig
+export default nextConfig;

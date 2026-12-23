@@ -1,16 +1,13 @@
+import type { Metadata } from "next";
 import PageAboutBody from "@/features/Sobre";
-import { FlexLayout } from "@/shared/components/structural/layouts/flexLayout";
-import { Metadata } from "next";
-
 
 export const metadata: Metadata = {
-    title: "DevLuna - Sobre"
-}
+  title: "Sobre",
+  description:
+    "Conheça Eliedson Luna, desenvolvedor frontend com experiência em React, Next.js, Node.js e React Native.",
+  alternates: { canonical: "/sobre" },
+};
 
 export default function Sobre() {
-    return (
-        <FlexLayout>
-            <PageAboutBody/>
-        </FlexLayout>
-    )
+  return <PageAboutBody />;
 }

@@ -1,11 +1,5 @@
-import HomepageBody from "@/features/Home";
-import { VerticalIndicator } from "@/shared/components/ui/scroll/verticalIndicator";
+import HomePageBody from "@/features/Home";
 
 export default function Home() {
-  return (
-    <>
-      <VerticalIndicator />
-      <HomepageBody />
-    </>
-  );
+  return <HomePageBody />;
 }

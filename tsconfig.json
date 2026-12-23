@@ -25,9 +25,6 @@
     "paths": {
       "@/*": [
         "./src/*"
-      ],
-      "#site/content": [
-        "./.velite"
       ]
     }
   },
@@ -36,7 +33,6 @@
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    "tailwind.config.ts",
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [

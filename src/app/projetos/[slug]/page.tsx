@@ -1,65 +1,46 @@
-import { FlexLayout } from "@/shared/components/structural/layouts/flexLayout";
-import ContentWrapper from "@/shared/components/structural/wrappers/contentWrapper";
-import { SubTitle } from "@/shared/components/ui/text/title";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { posts } from "#site/content";
-import { MDXContent } from "@/shared/hooks/mdx/useMDXComponent";
-import { FaGithub, FaLink } from "react-icons/fa";
-import Link from "next/link";
-import { ResponsiveText } from "@/shared/components/ui/text/responsiveText";
+import { ProjectDetail } from "@/features/Projetos/components/project-detail";
+import { getProjectBySlug, projects } from "@/shared/content/projects";
+import { siteConfig } from "@/shared/lib/site";
 
-type PostProps = {
-  params: Promise<{ slug: string }>
-}
+type ProjectPageProps = {
+  params: Promise<{ slug: string }>;
+};
 
-function getPostBySlug(slug: string) {
-  return posts.find(post => post.slugAsParams === slug)
-}
+export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return posts.map(post => ({ slug: post.slugAsParams }))
+  return projects.map((project) => ({ slug: project.slug }));
 }
 
-export async function generateMetadata({ params }: PostProps) {
-  const { slug } = await params
-  const post = getPostBySlug(slug);
-  if (post == null) return {}
-  return { title: post.title, description: post.description }
-}
-
-export default async function ProjetoPage({ params }: PostProps) {
+export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const post = getPostBySlug(slug);
+  const project = getProjectBySlug(slug);
 
-  if (!post) return notFound();
+  if (!project) return {};
 
-  return (
-    <FlexLayout>
-      <div className="pt-15" />
-      <ContentWrapper>
-        <div className='flex justify-center'>
-          <div className='w-[90%] sm:w-[65%] pt-10'>
-            <div className="flex flex-row justify-between items-center  mb-5">
-              <div className="flex flex-row gap-5 items-center">
-              <SubTitle>
-                {post.title}
-              </SubTitle>
-              {post.github &&  <Link href={post.github} ><FaGithub className="text-text-link cursor-pointer hover:text-text-link"/></Link>}
-              </div>
-              <ResponsiveText textSize="tiny" className="text-gray-800">publicado em: {post.publishedAt.split('T')[0]}</ResponsiveText>
-            </div>
-            <MDXContent
-              code={post.body}
-              frontmatter={{
-                thumbnail: post.thumbnail,
-                title: post.title,
-                images: post.images
-              }}
-            />
+  return {
+    title: project.title,
+    description: project.summary,
+    alternates: { canonical: `/projetos/${project.slug}` },
+    openGraph: {
+      type: "article",
+      url: `${siteConfig.url}/projetos/${project.slug}`,
+      title: `${project.title} | ${siteConfig.name}`,
+      description: project.summary,
+      images: project.cover
+        ? [{ url: project.cover, alt: project.coverAlt ?? project.title }]
+        : undefined,
+    },
+  };
+}
 
-          </div>
-        </div>
-      </ContentWrapper>
-    </FlexLayout>
-  )
+export default async function ProjetoPage({ params }: ProjectPageProps) {
+  const { slug } = await params;
+  const project = getProjectBySlug(slug);
+
+  if (!project) notFound();
+
+  return <ProjectDetail project={project} />;
 }
